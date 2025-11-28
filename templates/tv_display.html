@@ -1,0 +1,735 @@
+{% extends "base.html" %}
+
+{% block title %}TV Display - {{ department.name }}{% endblock %}
+
+{% block head %}
+
+{% endblock %}
+
+{% block nav %}
+<!-- Empty navigation block to hide the top bar for TV display -->
+{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='alarm_display.css') }}">
+<div class="container">
+    {% if alarms %}
+        {% for alarm in alarms %}
+        <div class="alarm-header" data-alarm-id="{{ alarm[0] }}">
+            <h1>{{ alarm[1] }}</h1>
+        </div>
+        
+        <div class="departments-wrapper">
+        {% for involved_dept in involved_departments %}
+        <div class="department-split-container">
+            {# Show compact counters for other departments spanning full width #}
+            {% set alarm_id_str = alarm[0]|string %}
+            {% if other_dept_counts and other_dept_counts.get(alarm_id_str) and other_dept_counts[alarm_id_str]|length > 0 %}
+            <div class="other-departments-counters-compact-fullwidth" data-alarm-id="{{ alarm[0] }}">
+                {% for dept_code, dept_info in other_dept_counts[alarm_id_str].items() %}
+                <div class="other-dept-counter-compact" data-dept-code="{{ dept_code }}">
+                    <span class="other-dept-code-compact">{{ dept_info.code }}</span>
+                    <span class="other-dept-count-compact">| {{ dept_info.on_site }} på plats{% if dept_info.rd_count > 0 %} | varav {{ dept_info.rd_count }} RD{% endif %} | {{ dept_info.incoming }} inkommande |</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="department-split-content">
+                <div class="attendance-section-split">
+                    <div class="attendance-header-with-counters" data-alarm-id="{{ alarm[0] }}" data-dept-code="{{ involved_dept[1] }}">
+                        <h3>Kommer
+                        {% set alarm_id_str = alarm[0]|string %}
+                        {% set dept_code_str = involved_dept[1]|string %}
+                        {% if role_counts[alarm_id_str] and role_counts[alarm_id_str][dept_code_str] %}
+                        <span class="role-counters">
+                            <span class="role-counter-item">
+                                <span class="role-counter-label">RD</span>
+                                <span class="role-counter-value">{{ role_counts[alarm_id_str][dept_code_str].rd_count }}</span>
+                            </span>
+                            <span class="role-counter-item">
+                                <span class="role-counter-label">C</span>
+                                <span class="role-counter-value">{{ role_counts[alarm_id_str][dept_code_str].chafoer_count }}</span>
+                            </span>
+                        </span>
+                        {% endif %}
+                        {% if attendance[alarm_id_str] and attendance[alarm_id_str][dept_code_str] %}
+                            {% set total_count = attendance[alarm_id_str][dept_code_str]|length %}
+                            {% set pa_plats_count = 0 %}
+                            {% set on_the_way_count = 0 %}
+                            {% for person in attendance[alarm_id_str][dept_code_str] %}
+                                {% if person.attended_at or (person.eta and not person.eta_future) %}
+                                    {% set pa_plats_count = pa_plats_count + 1 %}
+                                {% else %}
+                                    {% set on_the_way_count = on_the_way_count + 1 %}
+                                {% endif %}
+                            {% endfor %}
+                            <span class="attendance-counter">({{ total_count }} / {{ pa_plats_count }} / {{ on_the_way_count }})</span>
+                        {% else %}
+                            <span class="attendance-counter">(0 / 0 / 0)</span>
+                        {% endif %}
+                        </h3>
+                    </div>
+                    <div id="attendance-{{ involved_dept[0] }}" class="attendance-list">
+                        {% set alarm_id_str = alarm[0]|string %}
+                        {% set dept_code_str = involved_dept[1]|string %}
+                        {% if attendance[alarm_id_str] and attendance[alarm_id_str][dept_code_str] %}
+                            {% for person in attendance[alarm_id_str][dept_code_str] %}
+                            <div class="attendance-item {% if person.attended_at %}arrived on-site-bg{% elif person.eta and not person.eta_future %}on-site-bg{% else %}arriving{% endif %} {% if loop.index0 % 2 == 1 %}alternate-row{% endif %}">
+                                <div class="user-info">
+                                    <div class="user-name">{% if person.department_number %}{{ person.department_number }} {% endif %}{{ person.first_name }} {{ person.last_name[0] }}.{% if person.is_rd %} <span class="rd-badge">RD</span>{% endif %}{% if person.is_chafoer %} <span class="chafoer-badge">C</span>{% endif %}</div>
+                                </div>
+                                <div class="arrival-info">
+                                    <div class="arrival-countdown {% if person.attended_at or (person.eta and not person.eta_future) %}on-site{% endif %}" 
+                                         {% if person.eta and person.eta_future %}
+                                         data-arrival-time="{{ person.eta.isoformat() }}"
+                                         {% elif person.attended_at %}
+                                         data-arrival-time="{{ person.attended_at.isoformat() }}"
+                                         {% elif person.eta %}
+                                         data-arrival-time="{{ person.eta.isoformat() }}"
+                                         {% endif %}>
+                                        {% if person.eta and person.eta_future %}
+                                            {{ person.eta|format_local('%H:%M') }}
+                                        {% elif person.attended_at %}
+                                            På plats
+                                        {% elif person.eta and not person.eta_future %}
+                                            På plats
+                                        {% else %}
+                                            Ej svarat
+                                        {% endif %}
+                                    </div>
+                                    <div class="arrival-time">
+                                        {% if person.eta and person.eta_future %}
+                                            ETA {{ person.eta|format_local('%H:%M') }}
+                                        {% elif person.attended_at %}
+                                            ETA {{ person.attended_at|format_local('%H:%M') }}
+                                        {% elif person.eta %}
+                                            ETA {{ person.eta|format_local('%H:%M') }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="no-attendance">Ingen närvaro registrerad</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="comments-section-split">
+                    <div class="comments-header">
+                        <h3>Kommentarer</h3>
+                    </div>
+                    <div id="comments-{{ involved_dept[0] }}" class="comments-list">
+                        {% set alarm_id_str = alarm[0]|string %}
+                        {% set dept_code_str = involved_dept[1]|string %}
+                        {% if comments[alarm_id_str] and comments[alarm_id_str][dept_code_str] %}
+                            {% for comment_item in comments[alarm_id_str][dept_code_str] %}
+                            <div class="comment-item {% if comment_item.is_attending %}attending{% else %}not-attending{% endif %} {% if loop.index0 % 2 == 1 %}alternate-row{% endif %}">
+                                <div class="user-info">
+                                    <div class="user-name">{{ comment_item.first_name }} {{ comment_item.last_name[0] }}.{% if comment_item.is_rd %} <span class="rd-badge">RD</span>{% endif %}{% if comment_item.is_chafoer %} <span class="chafoer-badge">C</span>{% endif %}</div>
+                                    <div class="comment-text">{{ comment_item.comment }}</div>
+                                </div>
+                                <div class="comment-actions">
+                                    <div class="comment-time">
+                                        {{ comment_item.responded_at|format_local('%H:%M') }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="no-comments">Inga kommentarer</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-alarms-container">
+            <div class="no-alarms-header">
+                <h1>{{ department.name }}</h1>
+            </div>
+            
+            <div class="no-alarms-content">
+                <div class="recent-alarms-section">
+                    <h2>Senaste 5 larm</h2>
+                    {% if recent_alarms %}
+                        <div class="recent-alarms-list">
+                            {% for alarm in recent_alarms %}
+                            <div class="recent-alarm-item">
+                                <div class="recent-alarm-header">
+                                    <span class="recent-alarm-date">{{ alarm[2]|format_local('%d/%m %H:%M') }}</span>
+                                    {% if not alarm[8] %}
+                                        <span class="recent-alarm-status active">Aktivt</span>
+                                    {% endif %}
+                                </div>
+                                <div class="recent-alarm-description">
+                                    {% if alarm[1] %}
+                                        {{ alarm[1] }}
+                                    {% elif alarm[5] %}
+                                        {{ alarm[5] }}
+                                    {% else %}
+                                        Larm
+                                    {% endif %}
+                                </div>
+                                {% if alarm[4] %}
+                                <div class="recent-alarm-type">{{ alarm[4] }}</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="no-data">Inga tidigare larm</p>
+                    {% endif %}
+                </div>
+                
+                <div class="stats-section">
+                    <h2>Statistik {{ current_year }}</h2>
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <div class="stat-value">{{ stats.this_year or 0 }}</div>
+                            <div class="stat-label">Larm detta år</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">{{ stats.avg_people_per_alarm or 0 }}</div>
+                            <div class="stat-label">Deltagare per larm</div>
+                        </div>
+                    </div>
+                    
+                    {% if stats.monthly_breakdown %}
+                    <div class="monthly-chart-inline">
+                        <div class="chart-container-inline">
+                            {% set max_count = 0 %}
+                            {% for month_data in stats.monthly_breakdown %}
+                                {% if month_data[1]|int > max_count %}
+                                    {% set max_count = month_data[1]|int %}
+                                {% endif %}
+                            {% endfor %}
+                            {% if max_count == 0 %}
+                                {% set max_count = 1 %}
+                            {% endif %}
+                            {# Calculate pixel height: 10px per alarm, but scale down if max > 10 #}
+                            {% if max_count <= 10 %}
+                                {% set pixels_per_alarm = 10 %}
+                            {% else %}
+                                {% set pixels_per_alarm = (100.0 / max_count) %}
+                            {% endif %}
+                            {% set month_names = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'] %}
+                            {% for month_data in stats.monthly_breakdown %}
+                                {% set month_num = month_data[0]|int %}
+                                {% set count = month_data[1]|int %}
+                                {% if count == 0 %}
+                                    {% set bar_height_px = 0 %}
+                                {% else %}
+                                    {% set bar_height_px = (count * pixels_per_alarm) %}
+                                {% endif %}
+                                <div class="chart-bar-wrapper-inline">
+                                    <div class="chart-bar-inline" style="height: {{ bar_height_px }}px">
+                                        {% if count > 0 %}
+                                        <span class="chart-value-inline">{{ count }}</span>
+                                        {% else %}
+                                        <span class="chart-value-inline chart-value-inline-zero">0</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="chart-label-inline">{{ month_names[month_num] }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    // Get current alarm ID from the page
+    const currentAlarmId = '{{ alarms[0][0] if alarms else "" }}';
+    const localTimezone = '{{ LOCAL_TZ|string }}';
+    
+    // Sort attendance list: "På plats" first, then lowest countdown
+    function sortAttendanceList(listElement) {
+        const items = Array.from(listElement.querySelectorAll('.attendance-item'));
+        
+        items.sort((a, b) => {
+            const countdownA = a.querySelector('.arrival-countdown');
+            const countdownB = b.querySelector('.arrival-countdown');
+            
+            // Check if items are "på plats"
+            const isOnSiteA = countdownA && (countdownA.classList.contains('on-site') || countdownA.textContent.trim() === 'På plats');
+            const isOnSiteB = countdownB && (countdownB.classList.contains('on-site') || countdownB.textContent.trim() === 'På plats');
+            
+            // "På plats" entries always go first
+            if (isOnSiteA && !isOnSiteB) return -1;
+            if (!isOnSiteA && isOnSiteB) return 1;
+            
+            // If both are "på plats" or both are not, maintain order
+            if (isOnSiteA && isOnSiteB) return 0;
+            
+            // Both have countdowns - sort by lowest countdown (shortest time remaining)
+            if (countdownA && countdownA.hasAttribute('data-arrival-time') && 
+                countdownB && countdownB.hasAttribute('data-arrival-time')) {
+                const timeA = new Date(countdownA.getAttribute('data-arrival-time'));
+                const timeB = new Date(countdownB.getAttribute('data-arrival-time'));
+                const now = new Date();
+                const diffA = timeA - now;
+                const diffB = timeB - now;
+                
+                // Both are future - sort by shortest time remaining
+                if (diffA > 0 && diffB > 0) {
+                    return diffA - diffB; // Lower countdown first
+                }
+            }
+            
+            return 0; // Maintain current order
+        });
+        
+        // Re-append items in sorted order
+        items.forEach(item => listElement.appendChild(item));
+    }
+    
+    // Update countdowns every second
+    function updateCountdowns() {
+        document.querySelectorAll('.arrival-countdown[data-arrival-time]').forEach(element => {
+            const arrivalTime = new Date(element.getAttribute('data-arrival-time'));
+            const now = new Date();
+            const diff = arrivalTime - now;
+            
+            // Get the parent attendance item
+            const attendanceItem = element.closest('.attendance-item');
+            
+            let newText = '';
+            let wasOnSite = element.classList.contains('on-site') || element.textContent.trim() === 'På plats';
+            
+            if (diff > 0) {
+                // Still coming - show countdown in minutes:seconds format
+                const totalSeconds = Math.ceil(diff / 1000);
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+                newText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                element.classList.remove('on-site');
+                if (attendanceItem) {
+                    attendanceItem.classList.remove('on-site-bg');
+                }
+            } else {
+                // Arrived
+                newText = 'På plats';
+                element.classList.add('on-site');
+                if (attendanceItem) {
+                    attendanceItem.classList.add('on-site-bg');
+                }
+            }
+            
+            // Only update if text has changed to prevent unnecessary DOM updates
+            if (element.textContent !== newText) {
+                element.textContent = newText;
+                
+                // If status changed to/from "på plats", re-sort the list
+                let isNowOnSite = element.classList.contains('on-site') || element.textContent.trim() === 'På plats';
+                if (wasOnSite !== isNowOnSite) {
+                    const listElement = attendanceItem?.closest('.attendance-list');
+                    if (listElement) {
+                        sortAttendanceList(listElement);
+                    }
+                }
+            }
+        });
+        
+        // Re-sort all attendance lists to ensure proper order (på plats first, then lowest countdown)
+        document.querySelectorAll('.attendance-list').forEach(listElement => {
+            sortAttendanceList(listElement);
+        });
+        
+        // Update counters after countdown updates
+        document.querySelectorAll('.attendance-header-with-counters').forEach(headerElement => {
+            const alarmId = headerElement.getAttribute('data-alarm-id');
+            const deptCode = headerElement.getAttribute('data-dept-code');
+            const listElement = headerElement.closest('.attendance-section-split')?.querySelector('.attendance-list');
+            if (listElement && alarmId && deptCode) {
+                const items = Array.from(listElement.querySelectorAll('.attendance-item'));
+                const totalCount = items.length;
+                let paPlatsCount = 0;
+                let onTheWayCount = 0;
+                
+                items.forEach(item => {
+                    const countdown = item.querySelector('.arrival-countdown');
+                    const isOnSite = countdown && (countdown.classList.contains('on-site') || countdown.textContent.trim() === 'På plats');
+                    if (isOnSite) {
+                        paPlatsCount++;
+                    } else {
+                        onTheWayCount++;
+                    }
+                });
+                
+                const counterElement = headerElement.querySelector('.attendance-counter');
+                if (counterElement) {
+                    counterElement.textContent = `(${totalCount} / ${paPlatsCount} / ${onTheWayCount})`;
+                }
+            }
+        });
+    }
+
+    // Adjust font size for overflowing attendance items
+    function adjustOverflowingNames() {
+        document.querySelectorAll('.attendance-item .user-name').forEach(nameElement => {
+            // Skip if already processed
+            if (nameElement.dataset.fontAdjusted === 'true') {
+                return;
+            }
+            
+            const userInfo = nameElement.closest('.user-info');
+            if (!userInfo) return;
+            
+            // Get available width
+            const availableWidth = userInfo.clientWidth;
+            
+            // Set white-space for accurate measurement
+            const originalWhiteSpace = nameElement.style.whiteSpace;
+            nameElement.style.whiteSpace = 'nowrap';
+            void nameElement.offsetWidth; // Force reflow
+            
+            // Check if it overflows
+            if (nameElement.scrollWidth > availableWidth) {
+                // Get current font size
+                const computedStyle = window.getComputedStyle(nameElement);
+                let fontSize = parseFloat(computedStyle.fontSize);
+                const minFontSize = 1.5; // Minimum font size in rem
+                
+                // Reduce font size until it fits
+                while (nameElement.scrollWidth > availableWidth && fontSize > minFontSize) {
+                    fontSize -= 0.2;
+                    nameElement.style.fontSize = fontSize + 'rem';
+                    nameElement.style.lineHeight = '1';
+                    void nameElement.offsetWidth; // Force reflow
+                    
+                    if (fontSize <= minFontSize) {
+                        nameElement.style.fontSize = minFontSize + 'rem';
+                        break;
+                    }
+                }
+            }
+            
+            // Mark as processed
+            nameElement.dataset.fontAdjusted = 'true';
+            nameElement.style.whiteSpace = originalWhiteSpace || 'nowrap';
+        });
+    }
+
+    // Update countdowns every second
+    setInterval(updateCountdowns, 1000);
+    
+    // Start countdown immediately
+    updateCountdowns();
+    
+    // Adjust overflowing names as early as possible to prevent flicker
+    // Try immediately first (in case DOM is ready)
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        adjustOverflowingNames();
+    }
+    
+    // Use requestAnimationFrame to run right after first paint
+    requestAnimationFrame(function() {
+        adjustOverflowingNames();
+        // Run again after a tiny delay to catch any late-rendering elements
+        setTimeout(adjustOverflowingNames, 10);
+    });
+
+    // Function to refresh TV display data via AJAX
+    function refreshTVDisplay() {
+        // Get department code from URL (last part of path)
+        const urlParts = window.location.pathname.split('/').filter(p => p);
+        const deptCode = urlParts[urlParts.length - 1];
+        
+        if (!deptCode) {
+            console.error('Could not determine department code');
+            return;
+        }
+        
+        fetch(`/api/tv-display/${deptCode}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // If no alarms, reload page to show statistics
+                if (!data.alarms || data.alarms.length === 0) {
+                    // Check if we currently have alarms displayed
+                    const currentAlarms = document.querySelectorAll('.alarm-header');
+                    if (currentAlarms.length > 0) {
+                        // Had alarms before, now none - reload to show stats
+                        location.reload();
+                    }
+                    return;
+                }
+                
+                // Check if alarm list changed (new alarm or ended alarm)
+                const currentAlarmIds = Array.from(document.querySelectorAll('.alarm-header')).map(h => {
+                    const alarmIdAttr = h.getAttribute('data-alarm-id');
+                    return alarmIdAttr || h.querySelector('h1')?.getAttribute('data-alarm-id');
+                }).filter(Boolean);
+                
+                const newAlarmIds = data.alarms.map(a => a.id);
+                
+                // If alarm list changed, reload to show new structure
+                if (currentAlarmIds.length !== newAlarmIds.length || 
+                    !currentAlarmIds.every(id => newAlarmIds.includes(id))) {
+                    location.reload();
+                    return;
+                }
+                
+                // Update attendance lists for each alarm and department
+                data.alarms.forEach(alarm => {
+                    data.involved_departments.forEach(dept => {
+                        const deptId = dept.id;
+                        const deptCode = dept.code;
+                        const attendanceList = document.getElementById(`attendance-${deptId}`);
+                        
+                        if (attendanceList && data.attendance[alarm.id] && data.attendance[alarm.id][deptCode]) {
+                            updateAttendanceList(attendanceList, data.attendance[alarm.id][deptCode], alarm.id);
+                            updateAttendanceCounter(alarm.id, deptCode, data.attendance[alarm.id][deptCode]);
+                        }
+                    });
+                });
+                
+                // Update role counts
+                data.alarms.forEach(alarm => {
+                    data.involved_departments.forEach(dept => {
+                        const deptCode = dept.code;
+                        const roleCounters = document.querySelector(`[data-alarm-id="${alarm.id}"][data-dept-code="${deptCode}"] .role-counters`);
+                        if (roleCounters && data.role_counts[alarm.id] && data.role_counts[alarm.id][deptCode]) {
+                            const rdValue = roleCounters.querySelector('.role-counter-value');
+                            const cValue = roleCounters.querySelectorAll('.role-counter-value')[1];
+                            if (rdValue) rdValue.textContent = data.role_counts[alarm.id][deptCode].rd_count;
+                            if (cValue) cValue.textContent = data.role_counts[alarm.id][deptCode].chafoer_count;
+                        }
+                    });
+                });
+                
+                // Update other department counts
+                data.alarms.forEach(alarm => {
+                    if (data.other_dept_counts[alarm.id]) {
+                        Object.keys(data.other_dept_counts[alarm.id]).forEach(deptCode => {
+                            const deptInfo = data.other_dept_counts[alarm.id][deptCode];
+                            const counterElement = document.querySelector(`[data-alarm-id="${alarm.id}"] .other-dept-counter-compact[data-dept-code="${deptCode}"] .other-dept-count-compact`);
+                            if (counterElement) {
+                                let text = `| ${deptInfo.on_site} på plats`;
+                                if (deptInfo.rd_count > 0) {
+                                    text += ` | varav ${deptInfo.rd_count} RD`;
+                                }
+                                text += ` | ${deptInfo.incoming} inkommande |`;
+                                counterElement.textContent = text;
+                            }
+                        });
+                    }
+                });
+                
+                // Update comments for each alarm and department
+                data.alarms.forEach(alarm => {
+                    data.involved_departments.forEach(dept => {
+                        const deptId = dept.id;
+                        const deptCode = dept.code;
+                        const commentsList = document.getElementById(`comments-${deptId}`);
+                        
+                        if (commentsList && data.comments[alarm.id] && data.comments[alarm.id][deptCode]) {
+                            updateCommentsList(commentsList, data.comments[alarm.id][deptCode]);
+                        } else if (commentsList) {
+                            // No comments - show "Inga kommentarer"
+                            commentsList.innerHTML = '<p class="no-comments">Inga kommentarer</p>';
+                        }
+                    });
+                });
+                
+                // Re-run countdown updates and sorting
+                updateCountdowns();
+                adjustOverflowingNames();
+            })
+            .catch(error => {
+                console.error('Error refreshing TV display:', error);
+                // On error, fall back to reload after a delay
+                setTimeout(() => location.reload(), 10000);
+            });
+    }
+    
+    // Function to update attendance list HTML
+    function updateAttendanceList(listElement, attendees, alarmId) {
+        let html = '';
+        
+        attendees.forEach((person, index) => {
+            // Determine if person is on site
+            // They're on site if:
+            // 1. They have attended_at timestamp, OR
+            // 2. They have an ETA that is NOT in the future (eta_future is false)
+            const hasAttended = !!person.attended_at;
+            const etaDate = person.eta ? new Date(person.eta) : null;
+            
+            // Check if ETA is in the past (person is on site)
+            let isOnSite = hasAttended;
+            if (!hasAttended && etaDate) {
+                // Use server's eta_future flag if available
+                if (person.eta_future !== undefined) {
+                    isOnSite = !person.eta_future; // If eta is NOT future, they're on site
+                } else {
+                    // Fallback: check if ETA is in the past
+                    const now = new Date();
+                    isOnSite = etaDate <= now;
+                }
+            }
+            
+            const etaAttr = etaDate ? `data-arrival-time="${etaDate.toISOString()}"` : '';
+            
+            // For styling, use isOnSite, but for countdown, always set data-arrival-time if we have ETA
+            // This allows the countdown function to correctly determine status based on current time
+            html += `<div class="attendance-item ${isOnSite ? 'arrived on-site-bg' : 'arriving'} ${index % 2 === 1 ? 'alternate-row' : ''}">`;
+            html += '<div class="user-info">';
+            html += `<div class="user-name">`;
+            if (person.department_number) {
+                html += `${person.department_number} `;
+            }
+            html += `${person.first_name} ${person.last_name[0]}.`;
+            if (person.is_rd) html += ' <span class="rd-badge">RD</span>';
+            if (person.is_chafoer) html += ' <span class="chafoer-badge">C</span>';
+            html += '</div>';
+            html += '</div>';
+            html += '<div class="arrival-info">';
+            
+            // Always set data-arrival-time if we have an ETA, so countdown can work
+            // The countdown function will determine if it's "På plats" or shows time based on current time
+            if (hasAttended) {
+                // Definitely on site - show "På plats" but still set data-arrival-time if we have it for consistency
+                if (etaDate) {
+                    html += `<span class="arrival-countdown on-site" ${etaAttr}>På plats</span>`;
+                } else {
+                    html += '<span class="arrival-countdown on-site">På plats</span>';
+                }
+            } else if (etaDate) {
+                // Has ETA - always set data-arrival-time so countdown can work
+                // The countdown function will determine if it's "På plats" or shows time
+                // If server says they're on site, start with on-site class, but countdown will correct it if needed
+                html += `<span class="arrival-countdown ${isOnSite ? 'on-site' : ''}" ${etaAttr}></span>`;
+            } else {
+                html += '<span class="arrival-countdown">-</span>';
+            }
+            
+            // Add ETA text element (separate from countdown)
+            html += '<div class="arrival-time">';
+            if (hasAttended && etaDate) {
+                html += `ETA ${formatTime(person.attended_at)}`;
+            } else if (etaDate) {
+                html += `ETA ${formatTime(person.eta)}`;
+            } else {
+                html += '-';
+            }
+            html += '</div>';
+            
+            html += '</div>';
+            html += '</div>';
+        });
+        
+        listElement.innerHTML = html;
+    }
+    
+    // Function to update attendance counter
+    function updateAttendanceCounter(alarmId, deptCode, attendees) {
+        if (!attendees || attendees.length === 0) {
+            const counterElement = document.querySelector(`[data-alarm-id="${alarmId}"][data-dept-code="${deptCode}"] .attendance-counter`);
+            if (counterElement) {
+                counterElement.textContent = '(0 / 0 / 0)';
+            }
+            return;
+        }
+        
+        let totalCount = attendees.length;
+        let paPlatsCount = 0;
+        let onTheWayCount = 0;
+        
+        attendees.forEach(person => {
+            const hasAttended = !!person.attended_at;
+            const etaDate = person.eta ? new Date(person.eta) : null;
+            
+            let isOnSite = hasAttended;
+            if (!hasAttended && etaDate) {
+                if (person.eta_future !== undefined) {
+                    isOnSite = !person.eta_future;
+                } else {
+                    const now = new Date();
+                    isOnSite = etaDate <= now;
+                }
+            }
+            
+            if (isOnSite) {
+                paPlatsCount++;
+            } else {
+                onTheWayCount++;
+            }
+        });
+        
+        const counterElement = document.querySelector(`[data-alarm-id="${alarmId}"][data-dept-code="${deptCode}"] .attendance-counter`);
+        if (counterElement) {
+            counterElement.textContent = `(${totalCount} / ${paPlatsCount} / ${onTheWayCount})`;
+        }
+    }
+    
+    // Function to update comments list HTML
+    function updateCommentsList(listElement, comments) {
+        if (!comments || comments.length === 0) {
+            listElement.innerHTML = '<p class="no-comments">Inga kommentarer</p>';
+            return;
+        }
+        
+        let html = '';
+        comments.forEach((comment, index) => {
+            const timeStr = comment.responded_at ? formatTime(comment.responded_at) : '';
+            let nameStr = `${comment.first_name} ${comment.last_name[0]}.`;
+            if (comment.is_rd) nameStr += ' <span class="rd-badge">RD</span>';
+            if (comment.is_chafoer) nameStr += ' <span class="chafoer-badge">C</span>';
+            
+            const attendingClass = comment.is_attending ? 'attending' : 'not-attending';
+            const alternateRowClass = index % 2 === 1 ? 'alternate-row' : '';
+            
+            html += `<div class="comment-item ${attendingClass} ${alternateRowClass}">`;
+            html += '<div class="user-info">';
+            html += `<div class="user-name">${nameStr}</div>`;
+            html += `<div class="comment-text">${escapeHtml(comment.comment)}</div>`;
+            html += '</div>';
+            html += '<div class="comment-actions">';
+            if (timeStr) {
+                html += `<div class="comment-time">${timeStr}</div>`;
+            }
+            html += '</div>';
+            html += '</div>';
+        });
+        
+        listElement.innerHTML = html;
+    }
+    
+    // Helper function to escape HTML
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // Helper function to format time
+    function formatTime(isoString) {
+        if (!isoString) return '';
+        const date = new Date(isoString);
+        return date.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', timeZone: localTimezone });
+    }
+    
+    // Auto-refresh every 5 seconds using AJAX
+    setInterval(refreshTVDisplay, 5000);
+    
+    // Initial refresh after page load
+    setTimeout(refreshTVDisplay, 5000);
+</script>
+{% endblock %}
+

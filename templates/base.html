@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="sv" data-theme="dark" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TV Display - Närvarorapportering{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <main>
+        {% block nav %}
+        <!-- No navigation for TV display -->
+        {% endblock %}
+        
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
+

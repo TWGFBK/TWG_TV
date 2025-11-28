@@ -1,0 +1,1003 @@
+.container {
+    max-width: 100%;
+    margin: 0;
+    padding: 0 2%;
+    min-height: unset;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #121212;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.alarm-header {
+    text-align: center;
+    background: #121212;
+    padding: 0.2vh 2vw;
+    border-radius: 0.5vw;
+    margin-bottom: 0;
+    box-shadow: 0 0.2vh 0.5vh rgba(0,0,0,0.1);
+}
+
+.alarm-header h1 {
+    display: block;
+    color: white;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    margin: 0 0 1vh 0;
+}
+
+.alarm-time {
+    display: block;
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.alarm-status {
+    font-size: 2rem;
+    font-weight: bold;
+    padding: 18px 30px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.alarm-status.active {
+    background: #dc3545;
+    color: white;
+}
+
+.alarm-status.ended {
+    background: #6c757d;
+    color: white;
+}
+
+.alarm-status.inactive {
+    background: #28a745;
+    color: white;
+}
+
+.alarm-details {
+    margin-top: 20px;
+    padding: 24px;
+    background: #121212;
+    border-radius: 8px;
+}
+
+.detail-item {
+    margin-bottom: 10px;
+    font-size: 2rem;
+    line-height: 1.4;
+    color: white;
+}
+
+.detail-item:last-child {
+    margin-bottom: 0;
+}
+
+.detail-item strong {
+    color: white;
+    margin-right: 8px;
+}
+
+.departments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+}
+
+.departments-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 15px;
+    margin-top: 0;
+}
+
+.department-split-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    height: calc(100vh - 5vh);
+    background: #121212;
+    border-radius: 0.5vw;
+    box-shadow: 0 0.2vh 0.5vh rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+/* Other departments counter - full width version (spans both columns) */
+.other-departments-counters-compact-fullwidth {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8vw;
+    margin-bottom: 0.8vh;
+    margin-top: 0;
+    padding: 0.3vh 0.5vw; /* Reduced padding to compensate for larger font */
+    justify-content: flex-start;
+    align-items: center;
+    min-height: 2.5vh;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    overflow: visible;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    grid-column: 1 / -1; /* Span both columns */
+    grid-row: 1; /* Place in first row */
+    background: #121212; /* Match container background */
+    line-height: 1.2; /* Tighter line height to keep bar compact */
+}
+
+.department-header {
+    background: #121212;
+    padding: 0.2vh 2vw 0 2vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-column: 1 / -1;
+    grid-row: 1;
+}
+
+.department-header h2 {
+    margin: 0;
+    color: white;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.role-counters {
+    display: inline-flex;
+    gap: 1.5vw;
+    align-items: baseline;
+    margin-left: 1.5vw;
+}
+
+.role-counter-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5vw;
+}
+
+.role-counter-label {
+    color: white;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: bold;
+}
+
+.role-counter-value {
+    color: white;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: bold;
+}
+
+.attendance-counter {
+    color: white;
+    font-size: clamp(1rem, 1.8vw, 1.4rem);
+    font-weight: normal;
+    margin-left: auto;
+    padding-left: 1vw;
+}
+
+.department-split-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-height: 0;
+    overflow: hidden;
+    align-items: start; /* Align items to top */
+}
+
+.attendance-section-split,
+.comments-section-split {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5vh 0.5vw 1vh 0.5vw;
+    padding-top: 0.5vh; /* Ensure both start at same top position */
+    overflow-y: auto;
+    border-right: 0.15vw solid #dee2e6;
+    align-items: stretch; /* Ensure children align properly */
+    height: 100%; /* Ensure full height for border */
+    min-height: 100%; /* Ensure full height for border */
+}
+
+.comments-section-split {
+    border-right: none;
+    border-left: 0.15vw solid #dee2e6;
+}
+
+.attendance-header-with-counters,
+.comments-header {
+    margin: 0 0 0.5vh 0;
+    flex-shrink: 0;
+    margin-top: 0;
+    padding-top: 0;
+    /* Ensure both headers start at the same position after their respective elements */
+}
+
+.attendance-section-split h3,
+.comments-section-split h3 {
+    margin: 0 0 0.5vh 0;
+    color: white;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    flex-shrink: 0;
+    border-bottom: 0.15vw solid #dee2e6;
+    padding-bottom: 1.2vh;
+    line-height: 1.2; /* Ensure consistent line height for alignment */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.department-section {
+    background: #121212;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.department-section h2 {
+    margin: 0 0 10px 0;
+    color: white;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 5px;
+    font-size: 1.1rem;
+}
+
+.attendance-list {
+    min-height: 2vh;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.attendance-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 1.5vw 0 0;
+    margin: 0.2vh 0;
+    background: #525252;
+    border-radius: 0.5vw;
+    min-height: 3.5vh;
+    box-sizing: border-box;
+}
+
+.attendance-item.alternate-row {
+    background: transparent;
+    border: 0.15vw solid #525252;
+}
+
+.attendance-item.on-site-bg {
+    background: #008237;
+}
+
+.attendance-item.on-site-bg.alternate-row {
+    background: #008237;
+}
+
+.user-info {
+    flex: 1;
+}
+
+.user-name {
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
+    color: white;
+    line-height: 1;
+}
+
+.user-name .rd-badge {
+    font-weight: bold;
+}
+
+.user-name .chafoer-badge {
+    font-weight: bold;
+}
+
+.user-comment {
+    color: white;
+    font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+    margin-top: 0.4vh;
+}
+
+.user-phone {
+    color: white;
+    font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+    margin-top: 0.4vh;
+}
+
+.arrival-info {
+    text-align: right;
+}
+
+.arrival-time {
+    font-size: clamp(0.75rem, 1.5vw, 1.2rem);
+    color: white;
+}
+
+.arrival-countdown {
+    font-size: clamp(1rem, 2vw, 1.6rem);
+    font-weight: bold;
+    color: white;
+}
+
+.loading {
+    text-align: center;
+    color: white;
+    font-style: italic;
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+}
+
+.no-attendance {
+    text-align: center;
+    color: white;
+    font-style: italic;
+    padding: 0.8vh 1vw;
+    font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+}
+
+.attendance-section, .comments-section {
+    margin-bottom: 15px;
+}
+
+.attendance-section h3, .comments-section h3 {
+    margin: 0 0 12px 0;
+    color: white;
+    font-size: 1.5rem;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 6px;
+}
+
+.comments-list {
+    min-height: 2vh;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.comment-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 1.5vw 0 1.5vw;
+    margin: 0.8vh 0;
+    background: #525252;
+    border-radius: 0.5vw;
+    min-height: auto;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.comment-item .user-info {
+    flex: 1;
+    min-width: 0;
+    overflow: visible;
+}
+
+.comment-item.alternate-row {
+    background: transparent;
+    border: 0.15vw solid #525252;
+}
+
+.comment-item .user-name {
+    margin-top: 0;
+    margin-bottom: 0.5vh;
+    font-size: clamp(1rem, 2.2vw, 1.8rem) !important;
+}
+
+.comment-text {
+    color: white;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    margin-top: 0.3vh;
+    font-style: italic;
+    font-weight: bold;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    overflow: visible;
+}
+
+.comment-time {
+    font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+    color: white;
+    white-space: nowrap;
+    margin-left: 1.5vw;
+}
+
+.no-comments {
+    text-align: center;
+    color: white;
+    font-style: italic;
+    padding: 0.8vh 1vw;
+    font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 0 5%;
+    }
+    
+    .alarm-header {
+        padding: 8px;
+        margin-bottom: 8px;
+    }
+    
+    .alarm-header h1 {
+        font-size: 1.3rem;
+    }
+    
+    .alarm-time {
+        font-size: 0.9rem;
+    }
+    
+    .alarm-status {
+        font-size: 0.9rem;
+        padding: 6px 12px;
+    }
+    
+    .departments-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .department-section {
+        padding: 8px;
+    }
+    
+    .department-section h2 {
+        font-size: 0.95rem;
+        margin-bottom: 6px;
+    }
+    
+    .attendance-section h3, .comments-section h3 {
+        font-size: 0.85rem;
+        margin-bottom: 4px;
+    }
+    
+    .attendance-list {
+        min-height: 60px;
+    }
+    
+    .attendance-item {
+        flex-direction: row;
+        align-items: center;
+        padding: 3px;
+        margin: 2px 0;
+    }
+    
+    .arrival-info {
+        text-align: right;
+        margin-top: 0;
+        align-self: center;
+    }
+    
+    .arrival-time {
+        font-size: 0.75rem;
+    }
+    
+    .arrival-countdown {
+        font-size: 0.65rem;
+    }
+    
+    .user-name {
+        font-size: 0.75rem;
+    }
+    
+    .user-phone {
+        font-size: 0.65rem;
+        margin-top: 1px;
+    }
+    
+    .comment-item {
+        padding: 4px;
+        margin: 3px 0;
+    }
+    
+    .comment-text {
+        font-size: 0.75rem;
+    }
+    
+    .comment-time {
+        font-size: 0.7rem;
+    }
+    
+    .comments-list {
+        min-height: 40px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 2px;
+    }
+    
+    .alarm-header {
+        padding: 6px;
+        margin-bottom: 6px;
+    }
+    
+    .alarm-header h1 {
+        font-size: 1.1rem;
+    }
+    
+    .alarm-time {
+        font-size: 0.8rem;
+    }
+    
+    .alarm-status {
+        font-size: 0.8rem;
+        padding: 4px 8px;
+    }
+    
+    .department-section {
+        padding: 6px;
+    }
+    
+    .department-section h2 {
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+    }
+    
+    .attendance-section h3, .comments-section h3 {
+        font-size: 0.8rem;
+        margin-bottom: 3px;
+    }
+    
+    .attendance-list {
+        min-height: 50px;
+    }
+    
+    .attendance-item {
+        flex-direction: row;
+        align-items: center;
+        padding: 2px;
+        margin: 1px 0;
+    }
+    
+    .arrival-info {
+        text-align: right;
+        margin-top: 0;
+        align-self: center;
+    }
+    
+    .user-name {
+        font-size: 0.7rem;
+    }
+    
+    .user-phone {
+        font-size: 0.6rem;
+    }
+    
+    .arrival-time {
+        font-size: 0.7rem;
+    }
+    
+    .arrival-countdown {
+        font-size: 0.6rem;
+    }
+    
+    .comment-item {
+        padding: 3px;
+        margin: 2px 0;
+    }
+    
+    .comment-text {
+        font-size: 0.7rem;
+    }
+    
+    .comment-time {
+        font-size: 0.65rem;
+    }
+    
+    .comments-list {
+        min-height: 30px;
+    }
+}
+
+.comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* No alarms layout */
+.no-alarms-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    background: #1a1a1a;
+    color: white;
+    margin: 0;
+    padding: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+}
+
+.no-alarms-header {
+    background: #121212;
+    color: white;
+    padding: 30px;
+    text-align: center;
+    border-radius: 8px 8px 0 0;
+    flex-shrink: 0;
+}
+
+.no-alarms-header h1 {
+    margin: 0;
+    font-size: 3rem;
+    color: white;
+    font-weight: bold;
+}
+
+.no-alarms-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    padding: 30px;
+    width: 100%;
+    box-sizing: border-box;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.monthly-chart-inline {
+    margin-top: auto;
+    padding-top: 30px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+
+.chart-container-inline {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex: 1;
+    gap: 3px;
+    padding: 10px 8px 40px 8px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    min-height: 150px;
+}
+
+.chart-bar-wrapper-inline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    position: relative;
+    height: 100%;
+    min-height: 75px;
+}
+
+.chart-bar-inline {
+    width: 100%;
+    background: linear-gradient(to top, #007bff, #0056b3);
+    border-radius: 3px 3px 0 0;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,123,255,0.3);
+    transition: none;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.chart-value-inline {
+    color: white;
+    font-weight: bold;
+    font-size: 1rem;
+    padding: 2px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.chart-value-inline-zero {
+    position: absolute;
+    top: -15px;
+}
+
+.chart-label-inline {
+    margin-top: 10px;
+    color: white;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.recent-alarms-section,
+.stats-section {
+    background: #2a2a2a;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.stats-section {
+    justify-content: space-between;
+}
+
+.recent-alarms-section h2,
+.stats-section h2 {
+    margin: 0 0 30px 0;
+    font-size: 2rem;
+    color: #fff;
+    border-bottom: 3px solid #007bff;
+    padding-bottom: 15px;
+}
+
+.recent-alarms-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.recent-alarm-item {
+    background: #1a1a1a;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #007bff;
+    flex-shrink: 0;
+}
+
+.recent-alarm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.recent-alarm-date {
+    font-size: 1rem;
+    color: white;
+    font-weight: 500;
+}
+
+.recent-alarm-status {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.recent-alarm-status.active {
+    background: #dc3545;
+    color: white;
+}
+
+.recent-alarm-status.ended {
+    background: #6c757d;
+    color: white;
+}
+
+.recent-alarm-description {
+    font-size: 1.1rem;
+    color: #fff;
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+.recent-alarm-type {
+    font-size: 0.95rem;
+    color: white;
+    font-style: italic;
+}
+
+.no-data {
+    color: white;
+    text-align: center;
+    padding: 40px;
+    font-style: italic;
+}
+
+.stats-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: #1a1a1a;
+    padding: 35px;
+    border-radius: 8px;
+    text-align: center;
+    border: 3px solid #007bff;
+}
+
+.stat-value {
+    font-size: 4.5rem;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.stat-label {
+    font-size: 1.3rem;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.monthly-chart {
+    margin-top: 30px;
+}
+
+.monthly-chart h3 {
+    margin: 0 0 20px 0;
+    font-size: 1.2rem;
+    color: #fff;
+}
+
+.chart-container {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 200px;
+    gap: 10px;
+    padding: 20px 20px 40px 20px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    position: relative;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+.chart-bar-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1;
+    height: 160px;
+    min-width: 0;
+    max-width: 100%;
+    position: relative;
+}
+
+.chart-bar {
+    width: 100%;
+    background: linear-gradient(to top, #007bff, #0056b3);
+    border-radius: 4px 4px 0 0;
+    min-height: 8px;
+    max-height: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,123,255,0.3);
+    transition: none;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.chart-value {
+    color: white;
+    font-weight: bold;
+    font-size: 0.9rem;
+    padding: 5px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.chart-label {
+    margin-top: 10px;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Other departments counters - compact version */
+.other-departments-counters-compact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8vw;
+    margin-bottom: 0.8vh;
+    margin-top: 0;
+    padding: 0.5vh 0.5vw;
+    justify-content: flex-start;
+    align-items: center;
+    min-height: 2.5vh; /* Minimum height, allow to grow if needed */
+    box-sizing: border-box;
+    flex-shrink: 0;
+    overflow: visible; /* Allow content to be visible */
+    position: relative;
+    z-index: 1; /* Ensure it appears above other content */
+    width: 100%; /* Take full width of the row */
+}
+
+/* Spacer to match counter height exactly - must match all dimensions */
+.other-departments-counters-compact-spacer {
+    margin-bottom: 0.8vh;
+    margin-top: 0;
+    padding: 0.5vh 0.5vw;
+    box-sizing: border-box;
+    min-height: 2.5vh; /* Match counter's min-height exactly */
+    flex-shrink: 0;
+    display: block;
+    /* Ensure it takes up the same space as the counter above Kommer */
+    height: auto; /* Allow it to match the counter's actual height */
+}
+
+.other-dept-counter-compact {
+    display: flex;
+    align-items: center;
+    gap: 0.5vw;
+    padding: 0.2vh 0.8vw; /* Reduced padding to compensate for larger font */
+    background: #2a2a2a;
+    border-radius: 0.3vw;
+    border: 0.1vw solid #525252;
+    width: 100%; /* Take full width of the container */
+    flex: 1; /* Take all available space */
+    line-height: 1.2; /* Tighter line height to keep bar compact */
+}
+
+.other-dept-code-compact {
+    color: white;
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-weight: bold;
+}
+
+.other-dept-count-compact {
+    color: white;
+    font-size: clamp(1rem, 1.8vw, 1.4rem);
+    font-weight: bold;
+}
+
+/* Legacy styles for backwards compatibility */
+.other-departments-counters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5vw;
+    margin-top: 1vh;
+    padding: 1vh 2vw;
+    background: #1a1a1a;
+    border-radius: 0.5vw;
+    justify-content: center;
+    align-items: center;
+}
+
+.other-dept-counter {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+    padding: 0.8vh 1.5vw;
+    background: #2a2a2a;
+    border-radius: 0.5vw;
+    border: 0.15vw solid #525252;
+}
+
+.other-dept-code {
+    color: white;
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: bold;
+}
+
+.other-dept-count {
+    color: white;
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+}

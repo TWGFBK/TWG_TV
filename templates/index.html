@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}TV Display - Välj avdelning{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+<div class="index-container">
+    <div class="index-header">
+        <h1>TV Display - Select Department</h1>
+        <a href="{{ url_for('logout') }}" class="logout-link">
+            Logout
+        </a>
+    </div>
+    <div class="departments-grid">
+        {% for dept in departments %}
+        <a href="/{{ dept[0] }}" class="department-card">
+            <h2>{{ dept[1] }}</h2>
+            <p>{{ dept[0] }}</p>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
